@@ -7,7 +7,7 @@ from datetime import datetime, timedelta
 
 
 class OrbitPredictor:
-    def __init__(self, model_path="lstm_autoencoder.pth", scaler_path="scaler.pkl"):
+    def __init__(self, model_path="physics_informed_v2.pth", scaler_path="scaler.pkl"):
         self.device = "cuda" if torch.cuda.is_available() else "cpu"
 
         self.model = SatellitePhysicsAutoencoder()
