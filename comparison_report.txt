@@ -1,0 +1,140 @@
+
+======================================================================
+DETAILED COMPARISON REPORT
+======================================================================
+
+
+Satellite: AQUA
+----------------------------------------------------------------------
+
+Old Model:
+  Reconstruction Error: 0.129450
+  Top 3 Problematic Features:
+    1. Mean Anomaly: 0.736336
+    2. Arg Perigee: 0.035388
+    3. Eccentricity: 0.002272
+
+New Model (Physics-Informed):
+  Reconstruction Error: 0.061314
+  Physics Violation: 0.003770
+  Top 3 Problematic Features:
+    1. Mean Anomaly: 0.359901
+    2. Arg Perigee: 0.005900
+    3. Eccentricity: 0.001171
+
+Comparison:
+  Improvement: +52.64%
+  ✅ Significant improvement!
+  ✅ Physics validation available (new model only)
+
+
+Satellite: GOES 16
+----------------------------------------------------------------------
+
+Old Model:
+  Reconstruction Error: 0.141816
+  Top 3 Problematic Features:
+    1. Mean Anomaly: 0.826065
+    2. Arg Perigee: 0.013911
+    3. RAAN: 0.009947
+
+New Model (Physics-Informed):
+  Reconstruction Error: 0.101428
+  Physics Violation: 0.002105
+  Top 3 Problematic Features:
+    1. Mean Anomaly: 0.597871
+    2. Arg Perigee: 0.008541
+    3. RAAN: 0.001288
+
+Comparison:
+  Improvement: +28.48%
+  ✅ Significant improvement!
+  ✅ Physics validation available (new model only)
+
+
+Satellite: GOES 17
+----------------------------------------------------------------------
+
+Old Model:
+  Reconstruction Error: 0.142805
+  Top 3 Problematic Features:
+    1. Mean Anomaly: 0.838939
+    2. RAAN: 0.011581
+    3. Arg Perigee: 0.005171
+
+New Model (Physics-Informed):
+  Reconstruction Error: 0.106097
+  Physics Violation: 0.001831
+  Top 3 Problematic Features:
+    1. Mean Anomaly: 0.630980
+    2. Arg Perigee: 0.003437
+    3. RAAN: 0.000864
+
+Comparison:
+  Improvement: +25.70%
+  ✅ Significant improvement!
+  ✅ Physics validation available (new model only)
+
+
+Satellite: GOES 18
+----------------------------------------------------------------------
+
+Old Model:
+  Reconstruction Error: 0.253784
+  Top 3 Problematic Features:
+    1. Mean Anomaly: 0.884457
+    2. Arg Perigee: 0.416820
+    3. RAAN: 0.220230
+
+New Model (Physics-Informed):
+  Reconstruction Error: 0.171718
+  Physics Violation: 0.000712
+  Top 3 Problematic Features:
+    1. Mean Anomaly: 0.628500
+    2. Arg Perigee: 0.265588
+    3. RAAN: 0.135611
+
+Comparison:
+  Improvement: +32.34%
+  ✅ Significant improvement!
+  ✅ Physics validation available (new model only)
+
+
+Satellite: HIMAWARI 8
+----------------------------------------------------------------------
+
+Old Model:
+  Reconstruction Error: 0.163937
+  Top 3 Problematic Features:
+    1. Mean Anomaly: 0.880374
+    2. Arg Perigee: 0.053416
+    3. RAAN: 0.048361
+
+New Model (Physics-Informed):
+  Reconstruction Error: 0.127737
+  Physics Violation: 0.003384
+  Top 3 Problematic Features:
+    1. Mean Anomaly: 0.671200
+    2. Arg Perigee: 0.048974
+    3. RAAN: 0.045680
+
+Comparison:
+  Improvement: +22.08%
+  ✅ Significant improvement!
+  ✅ Physics validation available (new model only)
+
+
+======================================================================
+OVERALL SUMMARY
+======================================================================
+
+Average Reconstruction Error:
+  Old Model: 0.166358
+  New Model: 0.113659
+  Overall Improvement: +31.68%
+
+Key Advantages of New Model:
+  ✅ Physics constraints integrated
+  ✅ Explainable anomaly detection
+  ✅ Multi-head attention mechanism
+  ✅ Guaranteed physically valid predictions

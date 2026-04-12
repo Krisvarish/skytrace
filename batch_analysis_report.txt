@@ -1,0 +1,178 @@
+======================================================================
+BATCH ANALYSIS REPORT
+Generated: 2026-04-12 16:30:31
+Model Version: v3
+======================================================================
+
+SUMMARY
+----------------------------------------------------------------------
+Total: 20
+  Normal: 11
+  Anomalous: 9
+  Avg Score: 1.8436
+
+======================================================================
+DETAILED RESULTS
+======================================================================
+
+1. NOAA 19
+   Status: 🔴 ANOMALY
+   Score: 10.2252
+   Reconstruction: 0.001600
+   Physics: 0.024168
+   Top Feature: Eccentricity
+   Date: 2025-12-30
+
+2. NOAA 18
+   Status: 🔴 ANOMALY
+   Score: 6.8710
+   Reconstruction: 0.002322
+   Physics: 0.016240
+   Top Feature: RAAN
+   Date: 2025-12-30
+
+3. METEOSAT 9 (MSG 2)
+   Status: 🔴 ANOMALY
+   Score: 4.4951
+   Reconstruction: 0.025442
+   Physics: 0.010624
+   Top Feature: Eccentricity
+   Date: 2025-12-30
+
+4. HIMAWARI 9
+   Status: 🔴 ANOMALY
+   Score: 2.8329
+   Reconstruction: 0.092119
+   Physics: 0.006696
+   Top Feature: Mean Anomaly
+   Date: 2025-12-30
+
+5. AQUA
+   Status: 🔴 ANOMALY
+   Score: 1.5949
+   Reconstruction: 0.061314
+   Physics: 0.003770
+   Top Feature: Mean Anomaly
+   Date: 2025-12-30
+
+6. NAVSTAR 47 (USA 150)
+   Status: 🔴 ANOMALY
+   Score: 1.4714
+   Reconstruction: 0.032205
+   Physics: 0.003478
+   Top Feature: Mean Anomaly
+   Date: 2025-12-30
+
+7. HIMAWARI 8
+   Status: 🔴 ANOMALY
+   Score: 1.4319
+   Reconstruction: 0.127737
+   Physics: 0.003384
+   Top Feature: Mean Anomaly
+   Date: 2025-12-30
+
+8. METOP-C
+   Status: 🔴 ANOMALY
+   Score: 1.3242
+   Reconstruction: 0.011145
+   Physics: 0.003130
+   Top Feature: Arg Perigee
+   Date: 2025-12-30
+
+9. TERRA
+   Status: 🔴 ANOMALY
+   Score: 1.0549
+   Reconstruction: 0.245701
+   Physics: 0.000894
+   Top Feature: Mean Anomaly
+   Date: 2025-12-30
+
+10. GOES 16
+   Status: ✅ NORMAL
+   Score: 0.8908
+   Reconstruction: 0.101428
+   Physics: 0.002105
+   Top Feature: Mean Anomaly
+   Date: 2025-12-30
+
+11. METEOSAT 11 (MSG 4)
+   Status: ✅ NORMAL
+   Score: 0.8220
+   Reconstruction: 0.109186
+   Physics: 0.001943
+   Top Feature: Mean Anomaly
+   Date: 2025-12-30
+
+12. GOES 17
+   Status: ✅ NORMAL
+   Score: 0.7746
+   Reconstruction: 0.106097
+   Physics: 0.001831
+   Top Feature: Mean Anomaly
+   Date: 2025-12-30
+
+13. GOES 18
+   Status: ✅ NORMAL
+   Score: 0.7373
+   Reconstruction: 0.171718
+   Physics: 0.000712
+   Top Feature: Mean Anomaly
+   Date: 2025-12-30
+
+14. NAVSTAR 51 (USA 166)
+   Status: ✅ NORMAL
+   Score: 0.7230
+   Reconstruction: 0.148206
+   Physics: 0.001709
+   Top Feature: Mean Anomaly
+   Date: 2025-12-30
+
+15. NAVSTAR 56 (USA 180)
+   Status: ✅ NORMAL
+   Score: 0.5288
+   Reconstruction: 0.081756
+   Physics: 0.001250
+   Top Feature: Mean Anomaly
+   Date: 2025-12-30
+
+16. NAVSTAR 49 (USA 154)
+   Status: ✅ NORMAL
+   Score: 0.4474
+   Reconstruction: 0.019134
+   Physics: 0.001057
+   Top Feature: Mean Anomaly
+   Date: 2025-12-30
+
+17. NAVSTAR 43 (USA 132)
+   Status: ✅ NORMAL
+   Score: 0.2766
+   Reconstruction: 0.000274
+   Physics: 0.000654
+   Top Feature: Eccentricity
+   Date: 2025-12-30
+
+18. METOP-B
+   Status: ✅ NORMAL
+   Score: 0.1664
+   Reconstruction: 0.000213
+   Physics: 0.000393
+   Top Feature: RAAN
+   Date: 2025-12-30
+
+19. METOP-A
+   Status: ✅ NORMAL
+   Score: 0.1255
+   Reconstruction: 0.029226
+   Physics: 0.000231
+   Top Feature: Mean Anomaly
+   Date: 2025-12-30
+
+20. NOAA 15
+   Status: ✅ NORMAL
+   Score: 0.0777
+   Reconstruction: 0.000172
+   Physics: 0.000184
+   Top Feature: RAAN
+   Date: 2025-12-30
+
+======================================================================

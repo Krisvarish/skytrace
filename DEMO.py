@@ -27,7 +27,7 @@ sns.set_palette("husl")
 
 # Import your models
 try:
-    from physics_model_v2 import PhysicsInformedAutoencoder, AnomalyScorer
+    from physics_model_v3 import PhysicsInformedLSTMAutoencoder, AnomalyScorer
     from physics_constraints_v2 import OrbitalPhysics
     PHYSICS_AVAILABLE = True
 except ImportError:
@@ -68,9 +68,9 @@ class SatelliteAnalysisDemo:
 
     def __init__(
         self,
-        model_path="physics_informed_autoencoder_v2.pth",
+        model_path="physics_informed_lstm_v3.pth",
         scaler_path="scaler.pkl",
-        threshold_path="anomaly_thresholds_v2.pth"
+        threshold_path="anomaly_thresholds_v3.pth"
     ):
         self.device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
         print(f"\n{'='*70}")
@@ -81,12 +81,14 @@ class SatelliteAnalysisDemo:
         # ── Load model ─────────────────────────────────────────────────────────
         print("\n[1/4] Loading trained model...")
         try:
+            checkpoint = torch.load(model_path, map_location=self.device, weights_only=False)
             if PHYSICS_AVAILABLE:
-                self.model = PhysicsInformedAutoencoder()
+                self.model = PhysicsInformedLSTMAutoencoder(
+                    seq_len=checkpoint.get('seq_len', 30),
+                    physics_weight=checkpoint.get('physics_weight', 0.05)
+                )
             else:
                 self.model = SatellitePhysicsAutoencoder()
-
-            checkpoint = torch.load(model_path, map_location=self.device, weights_only=False)
             self.model.load_state_dict(checkpoint['model_state_dict'])
             self.model.to(self.device)
             self.model.eval()
@@ -99,7 +101,7 @@ class SatelliteAnalysisDemo:
 
         except FileNotFoundError:
             print(f"  ✗ Error: {model_path} not found")
-            print("  → Please train the model first using physics_train_v2.py")
+            print("  → Please train the model first using physics_train_v3.py")
             sys.exit(1)
         except Exception as e:
             print(f"  ✗ Error loading model: {e}")
@@ -122,11 +124,11 @@ class SatelliteAnalysisDemo:
 
             if PHYSICS_AVAILABLE:
                 self.scorer = AnomalyScorer(self.model, threshold_percentile=95)
-                self.scorer.reconstruction_threshold = thresholds['reconstruction_threshold']
-                self.scorer.physics_threshold        = thresholds['physics_threshold']
+                self.scorer.recon_threshold = thresholds.get('recon_threshold', thresholds.get('reconstruction_threshold', 0.01))
+                self.scorer.phys_threshold  = thresholds.get('phys_threshold', thresholds.get('physics_threshold', 0.001))
             else:
-                self.reconstruction_threshold = thresholds.get('reconstruction_threshold', 0.01)
-                self.physics_threshold        = thresholds.get('physics_threshold', 0.001)
+                self.reconstruction_threshold = thresholds.get('recon_threshold', thresholds.get('reconstruction_threshold', 0.01))
+                self.physics_threshold        = thresholds.get('phys_threshold', thresholds.get('physics_threshold', 0.001))
 
             print(f"  ✓ Thresholds loaded")
 
@@ -134,8 +136,8 @@ class SatelliteAnalysisDemo:
             print(f"  ⚠  Warning: {threshold_path} not found — using defaults")
             if PHYSICS_AVAILABLE:
                 self.scorer = AnomalyScorer(self.model, threshold_percentile=95)
-                self.scorer.reconstruction_threshold = 0.01
-                self.scorer.physics_threshold        = 0.001
+                self.scorer.recon_threshold = 0.01
+                self.scorer.phys_threshold  = 0.001
             else:
                 self.reconstruction_threshold = 0.01
                 self.physics_threshold        = 0.001
@@ -258,15 +260,23 @@ class SatelliteAnalysisDemo:
         sequence = torch.FloatTensor(last_window).unsqueeze(0).to(self.device)
 
         with torch.no_grad():
-            reconstructed, latent, attention = self.model(sequence)
+            reconstructed, latent = self.model(sequence)
+            attention = None
             recon_error = torch.mean((sequence - reconstructed) ** 2, dim=(1, 2))
 
             if PHYSICS_AVAILABLE:
-                is_anomalous, scores = self.scorer.is_anomaly(sequence, self.scaler)
-                is_anomalous       = is_anomalous[0]
-                anomaly_score      = scores['combined'][0]
-                physics_score      = scores['physics']
-                physics_components = scores['physics_components']
+                _, _, physics_loss, physics_components = self.model.compute_loss(
+                    sequence, reconstructed, self.scaler
+                )
+                physics_score = physics_loss.item()
+                recon_score = recon_error.item() / max(self.scorer.recon_threshold, 1e-8)
+                phys_score = physics_score / max(self.scorer.phys_threshold, 1e-8)
+                anomaly_score = max(recon_score, phys_score)
+                is_anomalous = anomaly_score > 1.0
+                physics_components = {
+                    k: v.item() if torch.is_tensor(v) else v
+                    for k, v in physics_components.items()
+                }
             else:
                 threshold          = self.reconstruction_threshold
                 is_anomalous       = recon_error.item() > threshold
@@ -392,8 +402,7 @@ class SatelliteAnalysisDemo:
 
                 # Model forward pass
                 if PHYSICS_AVAILABLE:
-                    latent, _     = self.model.encode(current_sequence)
-                    reconstructed = self.model.decode(latent, seq_len=window_size)
+                    reconstructed, _ = self.model(current_sequence)
                 else:
                     reconstructed, _ = self.model(current_sequence)
 
@@ -453,7 +462,7 @@ class SatelliteAnalysisDemo:
 
             if PHYSICS_AVAILABLE and physics_violations:
                 status = ("⚠️  Violation"
-                          if physics_violations[i] > self.scorer.physics_threshold
+                          if physics_violations[i] > self.scorer.phys_threshold
                           else "✅ Valid")
                 print(f"  Physics Check: {status} ({physics_violations[i]:.6f})")
 
@@ -628,17 +637,17 @@ def main():
 
     try:
         demo = SatelliteAnalysisDemo(
-            model_path="physics_informed_autoencoder_v2.pth",
+            model_path="physics_informed_lstm_v3.pth",
             scaler_path="scaler.pkl",
-            threshold_path="anomaly_thresholds_v2.pth"
+            threshold_path="anomaly_thresholds_v3.pth"
         )
     except SystemExit:
         print("\n Could not initialize demo. Please check:")
-        print("  1. Model is trained (run physics_train_v2.py)")
+        print("  1. Model is trained (run physics_train_v3.py)")
         print("  2. Required files exist:")
-        print("     - physics_informed_autoencoder_v2.pth")
+        print("     - physics_informed_lstm_v3.pth")
         print("     - scaler.pkl")
-        print("     - anomaly_thresholds_v2.pth")
+        print("     - anomaly_thresholds_v3.pth")
         return
 
     if len(sys.argv) > 1:

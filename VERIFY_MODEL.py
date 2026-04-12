@@ -11,6 +11,8 @@ import pickle
 import os
 import sys
 
+from physics_model_v3 import PhysicsInformedLSTMAutoencoder
+
 def check_file_exists(filepath, description):
     """Check if required file exists."""
     if os.path.exists(filepath):
@@ -19,6 +21,18 @@ def check_file_exists(filepath, description):
     else:
         print(f"  ✗ {description}: {filepath} NOT FOUND")
         return False
+
+
+def load_v3_model(model_path):
+    """Load the current v3 LSTM model from checkpoint."""
+    checkpoint = torch.load(model_path, map_location='cpu', weights_only=False)
+    model = PhysicsInformedLSTMAutoencoder(
+        seq_len=checkpoint.get('seq_len', 30),
+        physics_weight=checkpoint.get('physics_weight', 0.05)
+    )
+    model.load_state_dict(checkpoint['model_state_dict'])
+    model.eval()
+    return model, checkpoint
 
 
 def verify_model():
@@ -30,28 +44,19 @@ def verify_model():
     # Check files exist
     print("\n[1/5] Checking required files...")
     files_ok = True
-    files_ok &= check_file_exists("physics_informed_autoencoder_v2.pth", "Trained model")
+    files_ok &= check_file_exists("physics_informed_lstm_v3.pth", "Trained model")
     files_ok &= check_file_exists("scaler.pkl", "Data scaler")
-    files_ok &= check_file_exists("anomaly_thresholds_v2.pth", "Anomaly thresholds")
+    files_ok &= check_file_exists("anomaly_thresholds_v3.pth", "Anomaly thresholds")
     
     if not files_ok:
         print("\n✗ Missing required files!")
-        print("  Run physics_train_v2.py first to train the model")
+        print("  Run physics_train_v3.py first to train the model")
         return False
     
     # Load model
     print("\n[2/5] Loading model...")
     try:
-        from physics_model_v2 import PhysicsInformedAutoencoder
-        
-        model = PhysicsInformedAutoencoder()
-        checkpoint = torch.load(
-            "physics_informed_autoencoder_v2.pth",
-            map_location='cpu',
-            weights_only=False
-        )
-        model.load_state_dict(checkpoint['model_state_dict'])
-        model.eval()
+        model, checkpoint = load_v3_model("physics_informed_lstm_v3.pth")
         
         print("  ✓ Model loaded successfully")
         
@@ -81,7 +86,7 @@ def verify_model():
         test_input = torch.randn(1, 30, 6)
         
         with torch.no_grad():
-            reconstructed, latent, attention = model(test_input)
+            reconstructed, latent = model(test_input)
         
         print(f"  ✓ Forward pass successful")
         print(f"    Input shape: {test_input.shape}")
@@ -120,7 +125,7 @@ def verify_model():
         test_tensor = torch.FloatTensor(realistic_data)
         
         with torch.no_grad():
-            recon, _, _ = model(test_tensor)
+            recon, _ = model(test_tensor)
             error = torch.mean((test_tensor - recon) ** 2)
         
         print(f"  ✓ Realistic data test passed")
@@ -172,7 +177,6 @@ def quick_satellite_test():
     
     try:
         import pandas as pd
-        from physics_model_v2 import PhysicsInformedAutoencoder
         
         # Load data
         df = pd.read_csv(test_file)
@@ -197,20 +201,13 @@ def quick_satellite_test():
         last_30 = features_norm[-30:]
         
         # Load model
-        model = PhysicsInformedAutoencoder()
-        checkpoint = torch.load(
-            "physics_informed_autoencoder_v2.pth",
-            map_location='cpu',
-            weights_only=False
-        )
-        model.load_state_dict(checkpoint['model_state_dict'])
-        model.eval()
+        model, _ = load_v3_model("physics_informed_lstm_v3.pth")
         
         # Test
         test_tensor = torch.FloatTensor(last_30).unsqueeze(0)
         
         with torch.no_grad():
-            recon, latent, attention = model(test_tensor)
+            recon, latent = model(test_tensor)
             error = torch.mean((test_tensor - recon) ** 2)
         
         print(f"  ✓ Model processed real satellite data")
